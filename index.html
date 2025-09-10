@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Observer Pattern with Button</title>
+</head>
+<body>
+
+    <button onclick="changeState()">Subscribe!</button>
+
+    <script>
+        // Subject class
+        class Subject {
+          constructor() {
+            this.observers = []; // List of observers
+            this.state = null;
+          }
+
+          // Add an observer
+          subscribe(observer) {
+            if (!this.observers.includes(observer)) {
+              this.observers.push(observer);
+              console.log(`${observer.name} subscribed.`);
+            } else {
+              console.log(`${observer.name} is already subscribed.`);
+            }
+          }
+
+          // Remove an observer
+          unsubscribe(observer) {
+            this.observers = this.observers.filter(obs => obs !== observer);
+            console.log(`${observer.name} unsubscribed.`);
+          }
+
+          // Notify all observers
+          notify() {
+            if (this.state) {
+              this.observers.forEach(observer => observer.update(this.state));
+            }
+          }
+
+          // Set new state and notify observers
+          setState(newState) {
+            this.state = newState;
+            console.log(`\nSubject: State has changed to "${newState}"`);
+            this.notify();
+          }
+        }
+
+        // Observer class
+        class Observer {
+          constructor(name) {
+            this.name = name;
+          }
+
+          update(state) {
+            console.log(`${this.name} received update: "${state}"`);
+          }
+        }
+
+        // Demo usage
+        const newsChannel = new Subject();
+
+        const subscriber1 = new Observer('Alice');
+        const subscriber2 = new Observer('Bob');
+        const subscriber3 = new Observer('Charlie');
+
+        // Subscribing observers
+        newsChannel.subscribe(subscriber1);
+        newsChannel.subscribe(subscriber2);
+        newsChannel.subscribe(subscriber3);
+
+        // Change state when the button is clicked
+        let stateCount = 1;
+        function changeState() {
+            const newState = `Breaking News: Update ${stateCount++}`;
+            newsChannel.setState(newState);
+        }
+    </script>
+
+</body>
+</html>
